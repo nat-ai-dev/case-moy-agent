@@ -1,0 +1,789 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кейс «Мой агент» — кабинет мастера с ИИ-администратором</title>
+<meta name="description" content="Кейс платформы записи для мастеров: ИИ-администратор отвечает клиентам в Telegram, ВК и MAX, проверяет Google Календарь и записывает на свободное окно. Расписание, заявки, напоминания и настройки — в личном кабинете мастера.">
+<meta name="theme-color" content="#0a0a0c">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://nat-ai-dev.github.io/case-moy-agent/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="Кейс «Мой агент»">
+<meta property="og:title" content="Мастер работает руками. Записи ведёт агент.">
+<meta property="og:description" content="Как выглядит платформа записи со стороны мастера: календарь, клиенты, работа ИИ-администратора и настройки без админки.">
+<meta property="og:url" content="https://nat-ai-dev.github.io/case-moy-agent/">
+<meta property="og:image" content="https://nat-ai-dev.github.io/case-moy-agent/img/02-cabinet.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Кейс «Мой агент» — кабинет мастера">
+<meta name="twitter:description" content="ИИ-администратор отвечает клиентам, смотрит календарь и записывает на свободное окно.">
+<meta name="twitter:image" content="https://nat-ai-dev.github.io/case-moy-agent/img/02-cabinet.png">
+
+<style>
+:root{
+  --bg:#0a0a0c;
+  --bg-alt:#0d0d10;
+  --panel:#111114;
+  --card:#151518;
+  --line:rgba(255,255,255,.10);
+  --line-soft:rgba(255,255,255,.06);
+  --ink:#f3f1ec;
+  --ink-2:#d9d6cf;
+  --muted:#9d9a94;
+  --muted-2:#77746f;
+  --green:#a9e8b9;
+  --green-deep:#67c98a;
+  --pink:#f0b7cd;
+  --warm:#f0c66d;
+  --max:1180px;
+  --r:18px;
+  --font:"Segoe UI Variable Display","Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:"Cascadia Code",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);
+  line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(900px 620px at 88% -8%,rgba(103,201,138,.09),transparent 62%),
+    radial-gradient(760px 520px at -5% 8%,rgba(240,183,205,.055),transparent 60%);
+}
+::selection{background:rgba(169,232,185,.25);color:#fff}
+img{max-width:100%;height:auto}
+a{color:inherit}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 26px}
+.skip{
+  position:absolute;left:-9999px;top:0;background:var(--ink);color:#0a0a0c;
+  padding:10px 16px;border-radius:0 0 10px 0;z-index:100;font-weight:600;
+}
+.skip:focus{left:0}
+
+/* header */
+.site-head{
+  position:sticky;top:0;z-index:50;
+  background:rgba(10,10,12,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line-soft);
+}
+.head-in{display:flex;align-items:center;justify-content:space-between;gap:20px;height:66px}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:650;letter-spacing:-.015em}
+.brand svg{width:28px;height:28px;flex:0 0 auto}
+.brand span{font-size:15.5px}
+.head-meta{display:flex;align-items:center;gap:14px;font:10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted-2)}
+.head-meta i{width:4px;height:4px;border-radius:50%;background:var(--muted-2);display:inline-block}
+.head-cta{
+  display:inline-flex;align-items:center;gap:8px;text-decoration:none;
+  font-size:13.5px;font-weight:600;padding:9px 14px;border:1px solid var(--line);border-radius:999px;
+  transition:border-color .2s,background .2s;
+}
+.head-cta:hover{border-color:rgba(169,232,185,.5);background:rgba(169,232,185,.06)}
+.head-cta svg{width:14px;height:14px}
+
+/* hero */
+.hero{padding:clamp(48px,6vw,82px) 0 0;position:relative}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(32px,4.5vw,56px);align-items:center}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:10px;margin:0 0 24px;
+  font:11px/1.3 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--green);
+}
+.eyebrow::before{content:"";width:26px;height:1px;background:currentColor;opacity:.65}
+h1{
+  margin:0 0 24px;font-size:clamp(40px,4.7vw,66px);line-height:1.01;
+  letter-spacing:-.048em;font-weight:700;text-wrap:balance;
+}
+h1 span{color:var(--green);display:inline-block}
+.hero-lead{max-width:590px;margin:0 0 28px;font-size:clamp(16px,1.45vw,18px);line-height:1.58;color:var(--muted);text-wrap:pretty}
+.hero-lead b{color:var(--ink-2);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 30px;padding:0;list-style:none}
+.chip{
+  display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border:1px solid var(--line);
+  border-radius:999px;font-size:12.5px;color:var(--ink-2);background:rgba(255,255,255,.015);
+}
+.chip::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--green-deep)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  padding:13px 19px;border-radius:12px;text-decoration:none;
+  font-size:14.5px;font-weight:640;line-height:1.2;letter-spacing:-.01em;
+  transition:transform .18s,background .18s,border-color .18s;
+}
+.btn svg{width:15px;height:15px;flex:0 0 auto}
+.btn-primary{background:var(--ink);color:#0b0b0d;border:1px solid var(--ink)}
+.btn-primary:hover{background:#fff;transform:translateY(-1px)}
+.btn-ghost{background:rgba(255,255,255,.02);color:var(--ink);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:rgba(255,255,255,.28);transform:translateY(-1px)}
+.hero-note{margin:18px 0 0;font-size:12.5px;color:var(--muted-2);display:flex;align-items:flex-start;gap:8px;max-width:520px}
+.hero-note svg{width:14px;height:14px;flex:0 0 auto;margin-top:2px;color:var(--warm)}
+
+/* hero visual */
+.hero-visual{position:relative;padding-bottom:48px}
+.shot{
+  margin:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel);
+  box-shadow:0 30px 70px rgba(0,0,0,.45);
+}
+.shot img{display:block;width:100%;height:auto;background:var(--panel)}
+.shot-main{transform:rotate(-.7deg)}
+.chrome{
+  display:flex;align-items:center;gap:6px;padding:9px 12px;
+  background:#0c0c0e;border-bottom:1px solid var(--line-soft);
+}
+.chrome i{width:7px;height:7px;border-radius:50%;background:#2d2d31;flex:0 0 auto}
+.chrome span{
+  margin-left:7px;font:10px/1 var(--mono);color:#716f74;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.shot-login{
+  position:absolute;left:-34px;bottom:0;width:44%;transform:rotate(1.7deg);
+  border-color:rgba(255,255,255,.17);box-shadow:0 24px 55px rgba(0,0,0,.6);
+}
+.shot-login .cap{padding:10px 12px;font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.shot-login .cap b{font-weight:600;color:var(--ink-2)}
+.hero-caption{margin:16px 0 0;font-size:12px;line-height:1.5;color:var(--muted-2);max-width:480px}
+
+/* stats */
+.stats{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  margin-top:clamp(40px,5vw,64px);border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+}
+.stat{padding:24px 26px 26px;border-left:1px solid var(--line-soft)}
+.stat:first-child{border-left:0;padding-left:0}
+.stat b{display:block;font-size:clamp(28px,3.1vw,38px);line-height:1.05;letter-spacing:-.04em;font-weight:650;color:var(--ink);margin-bottom:8px}
+.stat span{display:block;font-size:12.5px;line-height:1.45;color:var(--muted);max-width:190px}
+.stat span em{font-style:normal;color:var(--muted-2)}
+
+/* sections */
+.section{padding:clamp(68px,8.5vw,112px) 0}
+.section + .section{border-top:1px solid var(--line-soft)}
+.section-alt{background:var(--bg-alt);border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft)}
+.kicker{
+  display:flex;align-items:center;gap:10px;margin:0 0 20px;
+  font:11px/1.2 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--green);
+}
+.kicker::before{content:"";width:24px;height:1px;background:currentColor;opacity:.55}
+h2{
+  margin:0 0 18px;font-size:clamp(31px,4.1vw,50px);line-height:1.04;
+  letter-spacing:-.04em;font-weight:680;text-wrap:balance;
+}
+.sec-lead{max-width:690px;margin:0;font-size:16.5px;line-height:1.62;color:var(--muted);text-wrap:pretty}
+.sec-lead b{color:var(--ink-2);font-weight:600}
+.sec-head{max-width:790px;margin-bottom:clamp(32px,4vw,48px)}
+.sec-head.split{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(26px,4vw,54px);max-width:none;align-items:end}
+.sec-head.split h2{margin-bottom:0}
+.sec-head.split .sec-lead{font-size:15.5px;padding-bottom:4px}
+
+/* problem */
+.pains{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+.pain{padding:26px 24px 2px 0;border-right:1px solid var(--line-soft)}
+.pain:last-child{border-right:0}
+.pain span{font:10.5px/1 var(--mono);letter-spacing:.12em;color:var(--green)}
+.pain h3{margin:16px 0 9px;font-size:17.5px;line-height:1.25;letter-spacing:-.02em;font-weight:620}
+.pain p{margin:0;font-size:14px;line-height:1.55;color:var(--muted)}
+.bridge{
+  display:flex;align-items:flex-start;gap:16px;margin-top:36px;padding:20px 22px;
+  border:1px solid rgba(169,232,185,.22);border-radius:14px;background:rgba(169,232,185,.045);
+}
+.bridge svg{width:20px;height:20px;flex:0 0 auto;margin-top:2px;color:var(--green)}
+.bridge p{margin:0;font-size:15px;line-height:1.55;color:var(--ink-2);max-width:880px}
+.bridge b{color:var(--ink);font-weight:620}
+
+/* cabinet */
+.cabinet-grid{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,.58fr);gap:24px;align-items:start}
+.cabinet-side{display:grid;gap:22px}
+.facts{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.facts li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;padding:13px 0;border-bottom:1px solid var(--line-soft)}
+.facts .n{font:10.5px/1.7 var(--mono);color:var(--green)}
+.facts b{display:block;font-size:13.5px;font-weight:620;line-height:1.35;color:var(--ink-2);margin-bottom:2px}
+.facts span{display:block;font-size:12.5px;line-height:1.45;color:var(--muted)}
+.shot .cap{
+  display:flex;align-items:baseline;justify-content:space-between;gap:14px;
+  padding:13px 15px;border-top:1px solid var(--line-soft);font-size:12.5px;line-height:1.45;color:var(--muted);
+}
+.shot .cap b{color:var(--ink-2);font-weight:600}
+.shot .cap .path{font:10px/1.4 var(--mono);color:var(--muted-2);white-space:nowrap}
+
+/* schedule */
+.schedule-shot{max-width:100%}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin-top:32px}
+.note{border-top:1px solid var(--line);padding-top:16px}
+.note b{display:block;font-size:14.5px;font-weight:620;margin-bottom:5px;letter-spacing:-.01em}
+.note p{margin:0;font-size:13.5px;line-height:1.5;color:var(--muted)}
+
+/* agent */
+.agent-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);gap:24px;align-items:start}
+.quote-card{
+  border:1px solid var(--line);border-radius:var(--r);padding:24px;background:var(--card);
+}
+.quote-card .tag{
+  display:inline-flex;align-items:center;gap:7px;margin-bottom:16px;
+  font:10px/1 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--green);
+}
+.quote-card .tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green-deep);box-shadow:0 0 0 4px rgba(103,201,138,.12)}
+.quote-card blockquote{margin:0;font-size:15.5px;line-height:1.55;color:var(--ink-2)}
+.quote-card blockquote strong{color:var(--ink);font-weight:620}
+.quote-card cite{display:block;margin-top:16px;font-style:normal;font-size:11.5px;color:var(--muted-2);line-height:1.45}
+.quote-card p{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line-soft);font-size:12.5px;line-height:1.5;color:var(--muted)}
+.flow{
+  list-style:none;margin:40px 0 0;padding:1px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:1px;background:var(--line-soft);border:1px solid var(--line-soft);border-radius:16px;overflow:hidden;
+}
+.flow li{background:var(--bg);padding:21px 22px 22px}
+.flow b{display:block;font:10.5px/1 var(--mono);letter-spacing:.13em;color:var(--green);margin-bottom:12px}
+.flow h3{margin:0 0 7px;font-size:15.5px;line-height:1.3;letter-spacing:-.015em;font-weight:620}
+.flow p{margin:0;font-size:13px;line-height:1.5;color:var(--muted)}
+.flow .wide{grid-column:span 1}
+
+/* settings */
+.settings-grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:24px;align-items:start}
+.settings-side{display:grid;gap:24px}
+.settings-list{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:32px;
+  border-top:1px solid var(--line);padding-top:20px;
+}
+.settings-list div b{display:block;font-size:13.5px;font-weight:620;margin-bottom:4px}
+.settings-list div span{display:block;font-size:13px;line-height:1.45;color:var(--muted)}
+
+/* tariff */
+.tariff-grid{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:clamp(28px,4.5vw,56px);align-items:center}
+.tariff-copy .sec-lead{margin-bottom:22px}
+.tariff-facts{display:grid;gap:0;border-top:1px solid var(--line);margin:0}
+.tariff-facts div{display:flex;justify-content:space-between;gap:18px;padding:11px 0;border-bottom:1px solid var(--line-soft);font-size:13.5px}
+.tariff-facts dt{color:var(--muted)}
+.tariff-facts dd{margin:0;color:var(--ink-2);text-align:right}
+.tariff-facts dd b{font-weight:620;color:var(--ink)}
+
+/* principles */
+.principles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.principle{border-top:1px solid var(--line);padding-top:18px}
+.principle span{font:10.5px/1 var(--mono);letter-spacing:.12em;color:var(--green)}
+.principle h3{margin:14px 0 8px;font-size:16.5px;line-height:1.28;letter-spacing:-.015em;font-weight:620}
+.principle p{margin:0;font-size:13.5px;line-height:1.5;color:var(--muted)}
+
+/* cta */
+.cta-section{padding:clamp(58px,7vw,96px) 0}
+.cta-panel{
+  position:relative;overflow:hidden;border:1px solid rgba(169,232,185,.24);border-radius:24px;
+  padding:clamp(30px,5vw,56px);
+  background:
+    radial-gradient(620px 340px at 92% 6%,rgba(169,232,185,.15),transparent 68%),
+    radial-gradient(420px 260px at 4% 100%,rgba(240,183,205,.06),transparent 70%),
+    linear-gradient(155deg,#141b16,#0d0e0d 70%);
+}
+.cta-flower{position:absolute;right:-40px;top:-62px;width:300px;opacity:.13;transform:rotate(14deg);pointer-events:none}
+.cta-panel .kicker{color:var(--green)}
+.cta-panel h2{max-width:720px;margin-bottom:16px}
+.cta-panel p{max-width:620px;margin:0 0 28px;font-size:15.5px;line-height:1.6;color:var(--muted)}
+.cta-panel p b{color:var(--ink-2);font-weight:600}
+.cta-panel .btns{position:relative;z-index:1}
+
+/* footer */
+.site-foot{border-top:1px solid var(--line-soft);padding:38px 0 44px;color:var(--muted-2);font-size:12.5px}
+.foot-grid{display:flex;justify-content:space-between;align-items:flex-start;gap:30px;flex-wrap:wrap}
+.foot-brand{display:flex;align-items:center;gap:10px;color:var(--ink-2);font-weight:600;font-size:14px}
+.foot-brand svg{width:24px;height:24px}
+.foot-links{display:flex;flex-wrap:wrap;gap:8px 18px}
+.foot-links a{text-decoration:none;color:var(--muted);border-bottom:1px solid transparent;transition:color .2s,border-color .2s}
+.foot-links a:hover{color:var(--ink);border-bottom-color:var(--line)}
+.foot-note{max-width:360px;line-height:1.55}
+.foot-bottom{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-top:26px;padding-top:18px;border-top:1px solid var(--line-soft);font-size:11.5px}
+
+/* reveal */
+.js .reveal{opacity:0;transform:translateY(14px);transition:opacity .7s cubic-bezier(.2,.6,.2,1),transform .7s cubic-bezier(.2,.6,.2,1)}
+.js .reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .js .reveal{opacity:1;transform:none;transition:none}
+  .btn,.head-cta{transition:none}
+}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:4px}
+
+/* responsive */
+@media (max-width:1020px){
+  .hero-grid{grid-template-columns:1fr;gap:44px}
+  .hero-visual{max-width:660px;margin:0 auto;width:100%}
+  .hero-lead{max-width:680px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat:nth-child(3){border-left:0;padding-left:0}
+  .stat:nth-child(n+3){border-top:1px solid var(--line-soft)}
+  .cabinet-grid,.agent-grid,.settings-grid,.tariff-grid{grid-template-columns:1fr}
+  .cabinet-side{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);align-items:start}
+  .pains{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pain:nth-child(2){border-right:0}
+  .pain:nth-child(n+3){border-top:1px solid var(--line-soft);padding-top:24px}
+  .principles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sec-head.split{grid-template-columns:1fr;gap:18px;align-items:start}
+  .sec-head.split h2{margin-bottom:0}
+  .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .quote-card{max-width:none}
+}
+@media (max-width:720px){
+  .wrap{padding:0 18px}
+  .head-meta{display:none}
+  .head-cta span{display:none}
+  .head-cta{padding:9px 11px}
+  .hero{padding-top:38px}
+  h1{font-size:clamp(38px,10.5vw,54px);letter-spacing:-.045em}
+  .hero-visual{padding-bottom:0}
+  .shot-main{transform:none}
+  .shot-login{position:static;width:78%;margin:-34px 0 0 auto;transform:rotate(1.5deg)}
+  .hero-caption{margin-top:16px}
+  .stats{grid-template-columns:1fr 1fr}
+  .stat{padding:19px 16px 20px}
+  .stat:nth-child(odd){border-left:0;padding-left:0}
+  .stat:nth-child(even){padding-left:16px}
+  .stat:nth-child(n+3){border-top:1px solid var(--line-soft)}
+  .stat b{font-size:28px}
+  .stat span{font-size:12px}
+  .pains{grid-template-columns:1fr;border-top:0}
+  .pain{border-right:0;border-top:1px solid var(--line);padding:20px 0 2px}
+  .pain:nth-child(n+3){padding-top:20px}
+  .bridge{padding:17px 16px}
+  .cabinet-side{grid-template-columns:1fr}
+  .notes{grid-template-columns:1fr;gap:18px}
+  .flow{grid-template-columns:1fr}
+  .settings-list{grid-template-columns:1fr;gap:14px}
+  .principles{grid-template-columns:1fr}
+  .shot .cap{display:block}
+  .shot .cap .path{display:block;margin-top:4px}
+  .cta-flower{width:200px;right:-60px;top:-40px}
+  .foot-grid{display:grid;gap:20px}
+}
+@media (max-width:420px){
+  .chips{gap:6px}
+  .chip{font-size:11.5px;padding:5px 9px}
+  .btn{width:100%}
+  .btns{width:100%}
+  .shot-login{width:88%}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">К содержанию</a>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="#top" aria-label="Мой агент — к началу кейса">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <g fill="#f0b7cd">
+          <ellipse cx="32" cy="19" rx="7.4" ry="11"/>
+          <ellipse cx="32" cy="19" rx="7.4" ry="11" transform="rotate(72 32 32)"/>
+          <ellipse cx="32" cy="19" rx="7.4" ry="11" transform="rotate(144 32 32)"/>
+          <ellipse cx="32" cy="19" rx="7.4" ry="11" transform="rotate(216 32 32)"/>
+          <ellipse cx="32" cy="19" rx="7.4" ry="11" transform="rotate(288 32 32)"/>
+        </g>
+        <circle cx="32" cy="32" r="8" fill="#f0c66d"/>
+        <path d="M33 44c-4 5-9 8-14 7 1-6 7-9 14-7z" fill="#67c98a"/>
+      </svg>
+      <span>Мой агент</span>
+    </a>
+    <div class="head-meta" aria-hidden="true">
+      <span>Кейс · 2026</span><i></i><span>agent.ainata.ru</span>
+    </div>
+    <a class="head-cta" href="https://t.me/xaka39" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.8 4.3 2.9 11.6c-1 .4-1 1.8.1 2.1l4.7 1.4 1.8 5.3c.3.9 1.4 1.1 2 .4l2.6-2.8 4.8 3.5c.8.6 1.9.1 2.1-.8l3.3-15.4c.2-1.1-.9-1.9-1.9-1.5zM8.9 14.5l8.6-6.8-7 7.7-.3 3.1-1.3-4z"/></svg>
+      <span>Telegram</span>
+    </a>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow">Кейс · платформа записи для мастеров</p>
+      <h1>Мастер работает руками.<br><span>Записи ведёт агент.</span></h1>
+      <p class="hero-lead">
+        «Мой агент» — личный кабинет мастера. ИИ-администратор отвечает клиентам
+        в Telegram, ВКонтакте и MAX, проверяет занятость в Google Календаре
+        и ставит запись на свободное окно. Мастеру остаётся <b>посмотреть расписание</b>.
+      </p>
+      <ul class="chips">
+        <li class="chip">Telegram · ВК · MAX</li>
+        <li class="chip">Google Календарь</li>
+        <li class="chip">Напоминания за 24 и 2 часа</li>
+        <li class="chip">Тестовый чат</li>
+      </ul>
+      <div class="btns">
+        <a class="btn btn-primary" href="https://t.me/xaka39" target="_blank" rel="noopener">
+          Демо по запросу — напишите в Telegram
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="#cabinet">Что видит мастер</a>
+      </div>
+      <p class="hero-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+        Живой ссылки нет: продукт приватный, доступ выдаётся вручную. Покажу кабинет и отвечу на вопросы в Telegram.
+      </p>
+    </div>
+
+    <div class="hero-visual">
+      <figure class="shot shot-main">
+        <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>agent.ainata.ru/client</span></div>
+        <img src="img/02-cabinet.png" width="1526" height="1008" alt="Главная страница кабинета мастера: тариф «Старт», тестовый режим, статистика за 30 дней и последние диалоги">
+      </figure>
+      <figure class="shot shot-login">
+        <img src="img/01-login.png" width="591" height="572" alt="Экран входа в кабинет: поля «Логин или Email» и «Пароль», кнопка «Войти»">
+        <div class="cap"><b>Вход мастера</b></div>
+      </figure>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat"><b>3</b><span>канала на связи: Telegram, ВКонтакте, MAX</span></div>
+      <div class="stat"><b>24 / 2 ч</b><span>напоминания клиенту перед записью</span></div>
+      <div class="stat"><b>15 мин</b><span>минимальный шаг сетки календаря <em>— настраивается</em></span></div>
+      <div class="stat"><b>1</b><span>свой Google Календарь у каждого мастера</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="problem">
+  <div class="wrap reveal">
+    <div class="sec-head split">
+      <div>
+        <p class="kicker">01 · Знакомая картина</p>
+        <h2>Пока мастер работает, клиенты пишут.</h2>
+      </div>
+      <p class="sec-lead">
+        Запись в бьюти-сфере или у репетитора редко происходит в рабочее окно.
+        Она происходит, когда у мастера заняты руки — и каждая минута молчания
+        стоит свободного слота.
+      </p>
+    </div>
+
+    <div class="pains">
+      <article class="pain">
+        <span>01</span>
+        <h3>Сообщение приходит во время сеанса</h3>
+        <p>Ответ через час — и клиент уже записался в соседнюю студию. Не потому что там лучше, а потому что там ответили.</p>
+      </article>
+      <article class="pain">
+        <span>02</span>
+        <h3>Свободное время живёт в голове</h3>
+        <p>Календарь, переписка и блокнот — отдельно. Два клиента на одно окно перестают быть случайностью.</p>
+      </article>
+      <article class="pain">
+        <span>03</span>
+        <h3>Напоминания отнимают руки</h3>
+        <p>Написать каждому накануне, дождаться ответа, перезвонить — ещё один рабочий день, которого нет.</p>
+      </article>
+      <article class="pain">
+        <span>04</span>
+        <h3>Одни и те же вопросы</h3>
+        <p>Цена, адрес, парковка, «есть ли окно на завтра» — вручную по десять раз в день, между клиентами.</p>
+      </article>
+    </div>
+
+    <div class="bridge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16M12 4v16"/><circle cx="12" cy="12" r="9"/></svg>
+      <p><b>Агент снимает переписку, но не отнимает контроль.</b> Все записи — в календаре мастера, все настройки — в его кабинете. Никакой отдельной админки, в которую нужно заходить за правками.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="cabinet">
+  <div class="wrap reveal">
+    <div class="sec-head">
+      <p class="kicker">02 · Вход и главная</p>
+      <h2>Один вход — и весь день на одном экране.</h2>
+      <p class="sec-lead">
+        Мастер заходит по логину или email. На главной — тариф и срок, тестовый чат
+        и статистика за 7 или 30 дней: сколько сообщений, заявок и записей пришло.
+        Ниже — последние диалоги с каналом и временем.
+      </p>
+    </div>
+
+    <div class="cabinet-grid">
+      <figure class="shot">
+        <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>agent.ainata.ru/client</span></div>
+        <img src="img/02-cabinet.png" width="1526" height="1008" alt="Кабинет мастера: блок тарифа, тестовый чат, статистика «20 сообщений / 3 лида / 0 записей» и последние диалоги" loading="lazy" decoding="async">
+        <figcaption class="cap">
+          <span><b>Главная мастера.</b> Тариф, тестовый чат, статистика и последние диалоги.</span>
+          <span class="path">agent.ainata.ru/client</span>
+        </figcaption>
+      </figure>
+
+      <div class="cabinet-side">
+        <figure class="shot">
+          <img src="img/01-login.png" width="591" height="572" alt="Вход в кабинет: «Логин или Email», подсказка про логин и кнопка «Войти»" loading="lazy" decoding="async">
+          <figcaption class="cap"><span><b>Вход.</b> Без установки приложения.</span></figcaption>
+        </figure>
+
+        <ul class="facts">
+          <li><span class="n">01</span><div><b>Статистика за 7 и 30 дней</b><span>Сообщения, лиды, записи. Пустой блок честно говорит: «Записей нет».</span></div></li>
+          <li><span class="n">02</span><div><b>Тестовый чат</b><span>Проверить ответы агента можно в любой момент. Сообщения здесь не создают лиды.</span></div></li>
+          <li><span class="n">03</span><div><b>Последние диалоги</b><span>Канал, время и последняя реплика — чтобы вернуться в разговор.</span></div></li>
+          <li><span class="n">04</span><div><b>Тариф на виду</b><span>Срок и стоимость обслуживания — на главной, без поисков в биллинге.</span></div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="schedule">
+  <div class="wrap reveal">
+    <div class="sec-head">
+      <p class="kicker">03 · Расписание</p>
+      <h2>Записи сами встают в календарь мастера.</h2>
+      <p class="sec-lead">
+        Агент пишет встречи в Google Календарь. В кабинете они видны как расписание:
+        день или неделя, кнопки «Сегодня» и «Завтра», любая дата. Мастеру не нужно
+        переносить чаты в календарь руками — там уже стоит запись.
+      </p>
+    </div>
+
+    <figure class="shot schedule-shot">
+      <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>agent.ainata.ru/client/schedule</span></div>
+      <img src="img/03-schedule.png" width="1506" height="410" alt="Расписание мастера: день и неделя, сегодня и завтра, дата 01.12.2026, сетка с 09:00" loading="lazy" decoding="async">
+      <figcaption class="cap">
+        <span><b>Расписание.</b> Записи из Google Календаря, вид «День / Неделя» и переход по датам.</span>
+        <span class="path">agent.ainata.ru/client/schedule</span>
+      </figcaption>
+    </figure>
+
+    <div class="notes">
+      <div class="note">
+        <b>Свой календарь у каждого</b>
+        <p>Записи клиентов не смешиваются с личными событиями и календарями других мастеров.</p>
+      </div>
+      <div class="note">
+        <b>Занятость из трёх источников</b>
+        <p>События Google, записи агента и занятость по iCal. Агент не предложит время, которое уже занято.</p>
+      </div>
+      <div class="note">
+        <b>Правила — из настроек</b>
+        <p>Дни, часы, шаг сетки и буфер до записи берутся из кабинета мастера, а не из головы агента.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="agent">
+  <div class="wrap reveal">
+    <div class="sec-head split">
+      <div>
+        <p class="kicker">04 · Работа агента</p>
+        <h2>Пока мастер работает, агент доводит до записи.</h2>
+      </div>
+      <p class="sec-lead">
+        Клиент пишет в привычный мессенджер. Агент отвечает по прайсу и частым вопросам,
+        проверяет свободные окна и предлагает конкретное время. Мастер видит результат
+        в расписании — и не участвует в переписке.
+      </p>
+    </div>
+
+    <div class="agent-grid">
+      <figure class="shot">
+        <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>agent.ainata.ru/client/chat</span></div>
+        <img src="img/04-agent.png" width="1792" height="923" alt="Тестовый чат мастера: клиент спрашивает про маникюр, агент вызывает calendar_free_slots и предлагает свободные окна на 17 и 18 ноября" loading="lazy" decoding="async">
+        <figcaption class="cap">
+          <span><b>Тестовый чат.</b> Видно, как агент проверяет занятость и какие окна предлагает.</span>
+          <span class="path">agent.ainata.ru/client/chat</span>
+        </figcaption>
+      </figure>
+
+      <aside class="quote-card">
+        <div class="tag">из тестового чата</div>
+        <blockquote>
+          «На 17 ноября 10:00, к сожалению, занято. Есть свободные окна:
+          <strong>вт, 17 ноября, 11:00; 11:15</strong> и <strong>ср, 18 ноября, 09:30</strong>.
+          Какое подойдёт?»
+        </blockquote>
+        <cite>Ответ агента клиенту. Перед этим он запросил свободные окна у календаря — вызов <span style="font-family:var(--mono);font-size:10.5px">calendar_free_slots</span> виден в чате.</cite>
+        <p>Агент не угадывает время и не придумывает цены: он смотрит календарь и прайс мастера.</p>
+      </aside>
+    </div>
+
+    <ol class="flow">
+      <li><b>ШАГ 01</b><h3>Клиент пишет</h3><p>Telegram, ВКонтакте или MAX — там, где ему удобно. Без установки нового приложения.</p></li>
+      <li><b>ШАГ 02</b><h3>Агент отвечает</h3><p>Берёт цену и длительность из прайса, факты — из частых вопросов. Свои цены не выдумывает.</p></li>
+      <li><b>ШАГ 03</b><h3>Смотрит календарь</h3><p>Свободные окна на 14 дней вперёд с шагом сетки и буфером, которые задал мастер.</p></li>
+      <li><b>ШАГ 04</b><h3>Предлагает время</h3><p>Не «когда вам удобно?», а два-три конкретных окна. Клиенту проще сказать «да».</p></li>
+      <li><b>ШАГ 05</b><h3>Записывает</h3><p>Создаёт событие в Google Календаре и карточку заявки с именем, контактом и временем.</p></li>
+      <li><b>ШАГ 06</b><h3>Напоминает и держит в курсе</h3><p>Пишет клиенту за 24 часа и за 2 часа, принимает «Подтверждаю» и «Отменить». Мастеру — уведомление о новой записи и отмене.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section section-alt" id="settings">
+  <div class="wrap reveal">
+    <div class="sec-head">
+      <p class="kicker">05 · Настройки</p>
+      <h2>Мастер меняет агента сам. Без разработчика и заявок.</h2>
+      <p class="sec-lead">
+        Приветствие, график, прайс, частые вопросы и календарь — в одном разделе.
+        Изменения применяются сразу после «Сохранить»; перезапускать ничего не нужно.
+      </p>
+    </div>
+
+    <div class="settings-grid">
+      <figure class="shot">
+        <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>agent.ainata.ru/client/settings</span></div>
+        <img src="img/05-settings.png" width="1517" height="918" alt="Настройки агента: приветствие клиенту, дни работы, начало и конец дня, шаг сетки 15 минут и буфер 60 минут" loading="lazy" decoding="async">
+        <figcaption class="cap">
+          <span><b>Приветствие и график.</b> Первое сообщение, дни недели, часы, шаг сетки и буфер.</span>
+          <span class="path">agent.ainata.ru/client/settings</span>
+        </figcaption>
+      </figure>
+
+      <div class="settings-side">
+        <figure class="shot">
+          <img src="img/06-prices.png" width="1502" height="958" alt="Прайс-лист и частые вопросы: услуги с ценами и длительностью, готовые ответы на вопросы клиентов" loading="lazy" decoding="async">
+          <figcaption class="cap"><span><b>Прайс и FAQ.</b> Цены — текстом, как в заметках. Ответы звучат словами мастера.</span><span class="path">/settings</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="img/07-calendar.png" width="1493" height="957" alt="Блок «Мой календарь»: подключение Google-аккаунта и пароля приложения, смена пароля кабинета" loading="lazy" decoding="async">
+          <figcaption class="cap"><span><b>Мой календарь.</b> Пароль приложения Google или лента-подписка. И смена пароля кабинета.</span><span class="path">/settings</span></figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="settings-list">
+      <div><b>Приветствие</b><span>Первое сообщение, которое агент отправит новому клиенту.</span></div>
+      <div><b>График работы</b><span>Дни, начало и конец, шаг сетки и буфер до начала записи.</span></div>
+      <div><b>Прайс и FAQ</b><span>Услуги с ценой и длительностью, готовые ответы на частые вопросы.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="tariff">
+  <div class="wrap reveal">
+    <div class="tariff-grid">
+      <div class="tariff-copy">
+        <p class="kicker">06 · Тариф</p>
+        <h2>Стоимость и срок — в кабинете, а не в переписке.</h2>
+        <p class="sec-lead">
+          Мастер видит свой тариф, дату оплаты и сколько дней осталось.
+          Продление — заявкой из кабинета: счёт и реквизиты присылает Наталья.
+        </p>
+        <dl class="tariff-facts">
+          <div><dt>Тариф</dt><dd><b>Старт</b></dd></div>
+          <div><dt>Стоимость периода</dt><dd>3 000 ₽</dd></div>
+          <div><dt>Оплачено до</dt><dd>26.12.2026</dd></div>
+          <div><dt>Осталось</dt><dd>25 дней</dd></div>
+        </dl>
+      </div>
+      <figure class="shot">
+        <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>agent.ainata.ru/client/subscription</span></div>
+        <img src="img/08-tariff.png" width="1506" height="650" alt="Страница «Мой тариф»: тариф «Старт» за 3 000 ₽, оплачено до 26.12.2026, осталось 25 дней, кнопка «Продлить»" loading="lazy" decoding="async">
+        <figcaption class="cap"><span><b>Мой тариф.</b> Срок, стоимость и продление — без писем «напомните, до какого числа».</span><span class="path">agent.ainata.ru/client/subscription</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="limits">
+  <div class="wrap reveal">
+    <div class="sec-head split">
+      <div>
+        <p class="kicker">07 · Границы</p>
+        <h2>Что агент не делает.</h2>
+      </div>
+      <p class="sec-lead">
+        Хороший администратор не только отвечает, но и знает, чего не трогать.
+        Эти границы встроены в продукт, а не написаны в инструкции.
+      </p>
+    </div>
+
+    <div class="principles">
+      <div class="principle"><span>01</span><h3>Не выдумывает цены</h3><p>Только строки из прайса мастера. Нет услуги — нет ответа с потолка.</p></div>
+      <div class="principle"><span>02</span><h3>Не продаёт занятое время</h3><p>Окна считаются по календарю и записям агента, а не по памяти.</p></div>
+      <div class="principle"><span>03</span><h3>Не создаёт лишних заявок</h3><p>Тестовый чат не пишет лиды, а запись создаёт одну карточку, а не дубли.</p></div>
+      <div class="principle"><span>04</span><h3>Не остаётся без контроля</h3><p>Мастер открывает тестовый чат и проверяет ответы агента в любой момент.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section">
+  <div class="wrap">
+    <div class="cta-panel reveal">
+      <svg class="cta-flower" viewBox="0 0 64 64" aria-hidden="true">
+        <g fill="#a9e8b9">
+          <ellipse cx="32" cy="19" rx="7.4" ry="11"/>
+          <ellipse cx="32" cy="19" rx="7.4" ry="11" transform="rotate(72 32 32)"/>
+          <ellipse cx="32" cy="19" rx="7.4" ry="11" transform="rotate(144 32 32)"/>
+          <ellipse cx="32" cy="19" rx="7.4" ry="11" transform="rotate(216 32 32)"/>
+          <ellipse cx="32" cy="19" rx="7.4" ry="11" transform="rotate(288 32 32)"/>
+        </g>
+        <circle cx="32" cy="32" r="8" fill="#f0c66d"/>
+        <path d="M33 44c-4 5-9 8-14 7 1-6 7-9 14-7z" fill="#67c98a"/>
+      </svg>
+      <p class="kicker">Посмотреть вживую</p>
+      <h2>Хотите пройти путь мастера?</h2>
+      <p>
+        Продукт приватный, поэтому живого демо на странице нет.
+        <b>Демо по запросу:</b> напишите в Telegram — покажу кабинет, расписание
+        и работу агента на тестовой студии.
+      </p>
+      <div class="btns">
+        <a class="btn btn-primary" href="https://t.me/xaka39" target="_blank" rel="noopener">
+          Написать в Telegram
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="https://clck.ru/3XFvPx" target="_blank" rel="noopener">Написать в MAX</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-brand">
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <g fill="#f0b7cd">
+              <ellipse cx="32" cy="19" rx="7.4" ry="11"/>
+              <ellipse cx="32" cy="19" rx="7.4" ry="11" transform="rotate(72 32 32)"/>
+              <ellipse cx="32" cy="19" rx="7.4" ry="11" transform="rotate(144 32 32)"/>
+              <ellipse cx="32" cy="19" rx="7.4" ry="11" transform="rotate(216 32 32)"/>
+              <ellipse cx="32" cy="19" rx="7.4" ry="11" transform="rotate(288 32 32)"/>
+            </g>
+            <circle cx="32" cy="32" r="8" fill="#f0c66d"/>
+            <path d="M33 44c-4 5-9 8-14 7 1-6 7-9 14-7z" fill="#67c98a"/>
+          </svg>
+          <span>Мой агент</span>
+        </div>
+        <p class="foot-note">Кейс платформы записи для мастеров. Интерфейс — со стороны мастера: вход, кабинет, расписание, работа агента и настройки.</p>
+      </div>
+      <div class="foot-links" aria-label="Контакты">
+        <a href="https://t.me/xaka39" target="_blank" rel="noopener">Telegram →</a>
+        <a href="https://clck.ru/3XFvPx" target="_blank" rel="noopener">MAX →</a>
+        <a href="https://agent.ainata.ru" target="_blank" rel="noopener">agent.ainata.ru →</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Наталья · nat-ai-dev</span>
+      <span>Материалы кейса — для портфолио. Продукт приватный.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+document.documentElement.classList.add('js');
+(function(){
+  var els = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window)) {
+    els.forEach(function(el){ el.classList.add('in'); });
+    return;
+  }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+  els.forEach(function(el){ io.observe(el); });
+})();
+</script>
+</body>
+</html>
