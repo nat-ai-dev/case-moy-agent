@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Демо по запросу — «Мой агент»</title>
+<meta name="description" content="Живого демо нет: продукт приватный. Покажу кабинет мастера и работу ИИ-администратора по запросу в Telegram.">
+<meta name="theme-color" content="#0a0a0c">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#0a0a0c;--card:#141417;--line:rgba(255,255,255,.10);--ink:#f3f1ec;--muted:#9d9a94;--green:#a9e8b9}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:
+  radial-gradient(700px 500px at 85% 0%,rgba(103,201,138,.10),transparent 65%),var(--bg);
+  color:var(--ink);font-family:"Segoe UI Variable Display","Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Arial,sans-serif;line-height:1.55}
+.card{width:100%;max-width:560px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(24px,5vw,40px);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;margin-bottom:26px}
+.brand svg{width:30px;height:30px}
+.kicker{font:10.5px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--green);margin:0 0 14px}
+h1{font-size:clamp(30px,6vw,42px);line-height:1.05;letter-spacing:-.04em;margin:0 0 14px}
+p{color:var(--muted);font-size:15px;margin:0 0 22px}
+p b{color:var(--ink);font-weight:600}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 17px;border-radius:11px;text-decoration:none;font-size:14px;font-weight:620}
+.primary{background:var(--ink);color:#0b0b0d}
+.ghost{border:1px solid var(--line);color:var(--ink)}
+a.ghost:hover{border-color:rgba(255,255,255,.3)}
+.back{display:inline-block;margin-top:26px;color:var(--muted);font-size:13px;text-decoration:none;border-bottom:1px solid var(--line)}
+.back:hover{color:var(--ink)}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="brand">
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <g fill="#f0b7cd">
+        <ellipse cx="32" cy="19" rx="7.4" ry="11"/>
+        <ellipse cx="32" cy="19" rx="7.4" ry="11" transform="rotate(72 32 32)"/>
+        <ellipse cx="32" cy="19" rx="7.4" ry="11" transform="rotate(144 32 32)"/>
+        <ellipse cx="32" cy="19" rx="7.4" ry="11" transform="rotate(216 32 32)"/>
+        <ellipse cx="32" cy="19" rx="7.4" ry="11" transform="rotate(288 32 32)"/>
+      </g>
+      <circle cx="32" cy="32" r="8" fill="#f0c66d"/>
+      <path d="M33 44c-4 5-9 8-14 7 1-6 7-9 14-7z" fill="#67c98a"/>
+    </svg>
+    <span>Мой агент</span>
+  </div>
+  <p class="kicker">Демо · по запросу</p>
+  <h1>Живого демо нет — продукт приватный.</h1>
+  <p>Доступ к кабинету мастера выдаётся вручную. <b>Напишите в Telegram</b> — покажу вход, расписание, тестовый чат и настройки агента на демо-студии.</p>
+  <div class="btns">
+    <a class="btn primary" href="https://t.me/xaka39" target="_blank" rel="noopener">Написать в Telegram ↗</a>
+    <a class="btn ghost" href="https://clck.ru/3XFvPx" target="_blank" rel="noopener">Написать в MAX</a>
+  </div>
+  <a class="back" href="../">← Вернуться к кейсу</a>
+</main>
+</body>
+</html>
